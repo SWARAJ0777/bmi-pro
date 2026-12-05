@@ -1,0 +1,35 @@
+{
+  "name": "bmi-pro",
+  "version": "2.0.0",
+  "description": "Professional, accurate BMI Calculator — vanilla HTML/CSS/JS, zero runtime dependencies, real PDF reports.",
+  "private": true,
+  "type": "commonjs",
+  "main": "bmi-core.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node -e \"console.log('Open index.html in a browser, or serve the folder. No build step. Try: npx serve .')\"",
+    "test": "npm run test:core && npm run test:app && npm run test:pdf",
+    "test:core": "node tests/core.test.js",
+    "test:app": "node tests/bmi.test.js",
+    "test:pdf": "node tests/pdf.test.js",
+    "test:e2e": "node scripts/e2e.playwright.js",
+    "lint": "node scripts/lint.js",
+    "build": "node scripts/verify-build.js",
+    "verify": "npm run lint && npm run build && npm test"
+  },
+  "keywords": [
+    "bmi",
+    "body-mass-index",
+    "health",
+    "calculator",
+    "vanilla-js"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^24.1.0",
+    "pdf-parse": "^1.1.4",
+    "playwright": "^1.65.2"
+  }
+}

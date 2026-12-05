@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMI Pro — Smart BMI Calculator</title>
+  <meta name="description" content="Calculate your Body Mass Index accurately in metric or imperial units. Standard adult classification, healthy weight range, and a downloadable PDF report. Clear health guidance." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M8 34h10l4-12 8 22 6-16 3 6h17' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('bmi-theme');
+        if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { /* keep light */ }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+
+  <!-- ===== Inline SVG icon sprite (no external icon library) ===== -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></symbol>
+    <symbol id="i-chart-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1-2-2h2"/><path d="M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 1-1h12l-1 4 1 4H5"/><path d="M5 10h13l-2 4H5"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5a5 5 0 1 0-9.03 0c.76.76 1.23 1.52 1.41 2.5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 5-5"/></symbol>
+    <symbol id="i-chart-line" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6M9 9h1"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/></symbol>
+    <symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  </svg>
+
+  <div class="page">
+    <!-- ===== Header ===== -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-heart-pulse"/></svg></span>
+        <div class="brand-text">
+          <span class="brand-name">BMI Pro</span>
+          <span class="brand-sub">Accurate body mass index</span>
+        </div>
+      </div>
+      <nav class="header-actions" aria-label="Actions">
+        <button type="button" class="btn btn-ghost" id="headerReportBtn" aria-label="Download BMI report as PDF" title="Download BMI report (PDF)">
+          <svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg><span>Download BMI Report</span>
+        </button>
+        <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+          <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <span class="theme-thumb" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- ===== Calculator ===== -->
+      <section class="card" id="calculator" aria-labelledby="calculatorTitle">
+        <header class="card-header">
+          <h2 class="card-title" id="calculatorTitle"><svg class="icon" aria-hidden="true"><use href="#i-calculator"/></svg> Calculator</h2>
+          <span class="card-badge" id="modeBadge">Metric</span>
+        </header>
+
+        <div class="unit-toggle" role="group" aria-label="Measurement system">
+          <button type="button" id="unitMetric" data-unit="metric" aria-pressed="true" class="active">Metric</button>
+          <button type="button" id="unitImperial" data-unit="imperial" aria-pressed="false">Imperial</button>
+        </div>
+
+        <form id="bmiForm" novalidate>
+          <!-- Optional personal details (name & age are never stored; used only in the PDF report) -->
+          <fieldset class="fieldset personal">
+            <legend>Person <span class="optional">(optional — used only in your PDF report)</span></legend>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="nameInput">Name</label>
+                <div class="input-wrapper input-wrapper-text">
+                  <input type="text" id="nameInput" placeholder="e.g. Alex" maxlength="100" autocomplete="off" aria-describedby="nameValidation" />
+                </div>
+                <p class="field-error" id="nameValidation" hidden></p>
+              </div>
+              <div class="form-group">
+                <label for="ageInput">Age <span class="unit-inline">(years)</span></label>
+                <div class="input-wrapper">
+                  <input type="number" id="ageInput" inputmode="numeric" placeholder="e.g. 34" step="1" min="0" max="130" autocomplete="off" aria-describedby="ageValidation ageNote" />
+                </div>
+                <p class="field-error" id="ageValidation" hidden></p>
+                <p class="field-note" id="ageNote" hidden>Adult BMI categories are not intended for children or teenagers.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Metric height -->
+          <div class="form-group field-metric" id="heightGroupMetric">
+            <label for="heightInput">Height <span class="unit-inline" id="heightUnitLabel">(cm)</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="heightInput" inputmode="decimal" placeholder="e.g. 175" step="0.1" min="0" autocomplete="off" aria-describedby="heightValidation" required />
+              <span class="unit-label" id="heightUnitBadge" aria-hidden="true">cm</span>
+            </div>
+            <p class="field-error" id="heightValidation" hidden></p>
+          </div>
+
+          <!-- Imperial height -->
+          <div class="form-group field-imperial" id="heightGroupImperial" hidden>
+            <label>Height <span class="unit-inline">(ft + in)</span></label>
+            <div class="form-row">
+              <div class="sub-group">
+                <div class="input-wrapper">
+                  <input type="number" id="feetInput" inputmode="numeric" placeholder="5" step="1" min="0" autocomplete="off" aria-label="Height feet" aria-describedby="feetValidation" />
+                  <span class="unit-label" aria-hidden="true">ft</span>
+                </div>
+                <p class="field-error" id="feetValidation" hidden></p>
+              </div>
+              <div class="sub-group">
+                <div class="input-wrapper">
+                  <input type="number" id="inchesInput" inputmode="decimal" placeholder="9" step="0.5" min="0" max="11.5" autocomplete="off" aria-label="Height inches" aria-describedby="inchesValidation" />
+                  <span class="unit-label" aria-hidden="true">in</span>
+                </div>
+                <p class="field-error" id="inchesValidation" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weight -->
+          <div class="form-group">
+            <label for="weightInput">Weight <span class="unit-inline" id="weightUnitLabel">(kg)</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="weightInput" inputmode="decimal" placeholder="e.g. 72" step="0.1" min="0" autocomplete="off" aria-describedby="weightValidation" required />
+              <span class="unit-label" id="weightUnitBadge" aria-hidden="true">kg</span>
+            </div>
+            <p class="field-error" id="weightValidation" hidden></p>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary btn-grow" id="calculateBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Calculate BMI
+            </button>
+            <button type="button" class="btn btn-secondary" id="resetBtn" title="Clear inputs and result">
+              <svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg><span>Reset</span>
+            </button>
+          </div>
+        </form>
+
+        <p class="form-hint">Results update automatically as you type. Press <strong>Calculate BMI</strong> to add to history and get a full read-out.</p>
+      </section>
+
+      <!-- ===== Result dashboard ===== -->
+      <section class="card result-card" aria-labelledby="resultTitle">
+        <header class="card-header">
+          <h2 class="card-title" id="resultTitle"><svg class="icon" aria-hidden="true"><use href="#i-chart-pie"/></svg> Result</h2>
+          <span class="card-badge" id="resultBadge">Ready</span>
+        </header>
+
+        <!-- Empty state -->
+        <div class="result-placeholder" id="resultPlaceholder">
+          <span class="placeholder-icon" aria-hidden="true"><svg class="icon"><use href="#i-clipboard"/></svg></span>
+          <p>Enter a valid height and weight to see your BMI. Invalid or empty fields are flagged below the inputs.</p>
+        </div>
+
+        <!-- Result -->
+        <div class="result-content" id="resultContent" hidden>
+          <!-- BMI + visual indicator -->
+          <div class="result-hero">
+            <div class="bmi-gauge" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <circle class="bg-circle" cx="60" cy="60" r="50" />
+                <circle class="progress-circle" id="gaugeCircle" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-value" id="gaugeValue">—</span>
+                <span class="gauge-unit">kg/m²</span>
+                <span class="gauge-label" id="gaugeLabel">—</span>
+              </div>
+            </div>
+
+            <div class="bmi-scale">
+              <div class="scale-track" id="scaleTrack" role="img" aria-label="BMI category scale">
+                <div class="scale-segment seg-underweight" aria-hidden="true"></div>
+                <div class="scale-segment seg-normal" aria-hidden="true"></div>
+                <div class="scale-segment seg-overweight" aria-hidden="true"></div>
+                <div class="scale-segment seg-obese" aria-hidden="true"></div>
+                <div class="scale-marker" id="bmiMarker" aria-hidden="true"></div>
+              </div>
+              <div class="scale-labels" aria-hidden="true">
+                <span class="lbl-uw">Underweight<br>&lt;18.5</span>
+                <span class="lbl-n">Normal<br>18.5–24.9</span>
+                <span class="lbl-ow">Overweight<br>25–29.9</span>
+                <span class="lbl-ob">Obesity<br>≥30</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Entered + reference values -->
+          <div class="result-details">
+            <div class="detail-box">
+              <span class="detail-label">Entered height</span>
+              <span class="detail-value" id="enteredHeight">—</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label">Entered weight</span>
+              <span class="detail-value" id="enteredWeight">—</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label">Healthy adult BMI range</span>
+              <span class="detail-value" id="healthyBmiRange">18.5 – 24.9 kg/m²</span>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label">Your healthy weight range</span>
+              <span class="detail-value" id="healthyWeightRange">—</span>
+              <span class="detail-sub">for your entered height</span>
+            </div>
+          </div>
+
+          <!-- Classification + interpretation -->
+          <div class="insights-grid">
+            <div class="insight-box">
+              <span class="insight-label"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg> Classification</span>
+              <span class="insight-value" id="bmiCategoryLabel">—</span>
+              <span class="insight-desc" id="categoryDesc">—</span>
+              <span class="tag" id="statusTag">—</span>
+            </div>
+            <div class="insight-box">
+              <span class="insight-label"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg> What this means</span>
+              <span class="insight-value insight-note" id="personalAdvice">—</span>
+            </div>
+          </div>
+
+          <!-- PDF report -->
+          <button type="button" class="btn btn-primary btn-block" id="downloadReportBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download BMI Report (PDF)
+          </button>
+
+          <!-- Goal planner -->
+          <div class="goal-planner">
+            <div class="goal-heading">
+              <label for="goalWeight"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg> Goal weight <span class="unit-inline" id="goalWeightLabel">(kg)</span></label>
+            </div>
+            <div class="goal-row">
+              <div class="input-wrapper input-wrapper-sm">
+                <input type="number" id="goalWeight" inputmode="decimal" placeholder="e.g. 70" step="0.1" min="0" autocomplete="off" aria-label="Goal weight" />
+                <span class="unit-label" id="goalWeightUnit" aria-hidden="true">kg</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="setGoalBtn">
+                <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg> Set goal
+              </button>
+            </div>
+            <div class="goal-stats">
+              <span id="goalCurrentLabel">Current: —</span>
+              <span id="goalTargetLabel">Target: —</span>
+              <span id="goalDiffLabel">To go: —</span>
+            </div>
+            <p class="field-note" id="goalNote">Set a goal weight to see how far you are from it.</p>
+          </div>
+
+          <p class="result-footnote" id="resultDisclaimer">
+            BMI is a <strong>screening measure, not a medical diagnosis</strong>. These <strong>adult categories are not intended for children or teenagers</strong>.
+            This tool is for general information only — consult a qualified healthcare professional for personal health advice.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===== History chart ===== -->
+      <section class="card chart-card" aria-labelledby="historyTitle">
+        <header class="card-header">
+          <h2 class="card-title" id="historyTitle"><svg class="icon" aria-hidden="true"><use href="#i-chart-line"/></svg> Progress history</h2>
+          <div class="header-inline">
+            <span class="card-badge" id="historyCount">0 records</span>
+            <button type="button" class="btn btn-ghost btn-danger-text btn-sm" id="clearHistoryBtn" aria-label="Clear all BMI history" title="Clear history" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Clear</span>
+            </button>
+          </div>
+        </header>
+        <div class="chart-wrapper" id="chartWrapper">
+          <canvas id="bmiChart" role="img" aria-label="Line chart of your BMI over time"></canvas>
+          <div class="chart-empty" id="chartEmpty">
+            <span aria-hidden="true"><svg class="icon"><use href="#i-chart-line"/></svg></span>
+            <span>No data yet — press Calculate BMI twice to start tracking your progress.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== About BMI ===== -->
+      <section class="card info-card" aria-labelledby="aboutTitle">
+        <header class="card-header">
+          <h2 class="card-title" id="aboutTitle"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Understanding your BMI</h2>
+        </header>
+        <div class="info-grid">
+          <div class="info-block">
+            <h3>What is BMI?</h3>
+            <p>Body Mass Index is a screening number calculated from your height and weight:
+              <strong>BMI = weight (kg) ÷ height² (m)</strong>. It gives a quick, general idea of whether your weight is in a typical range for your height.</p>
+            <p class="formula">BMI = <span class="frac"><span>weight (kg)</span><span>height (m)²</span></span></p>
+          </div>
+          <div class="info-block">
+            <h3>Adult categories</h3>
+            <ul class="cat-list">
+              <li><span class="dot dot-under" aria-hidden="true"></span> Underweight — below 18.5</li>
+              <li><span class="dot dot-normal" aria-hidden="true"></span> Normal weight — 18.5 to 24.9</li>
+              <li><span class="dot dot-over" aria-hidden="true"></span> Overweight — 25.0 to 29.9</li>
+              <li><span class="dot dot-obese" aria-hidden="true"></span> Obesity — 30.0 and above</li>
+            </ul>
+          </div>
+          <div class="info-block">
+            <h3>Important limitations</h3>
+            <ul class="limitations">
+              <li>BMI is a <strong>screening measure, not a diagnosis</strong>.</li>
+              <li>It does not measure body composition — muscle, fat or bone.</li>
+              <li>The same BMI can mean different things for different ages, sexes and ethnicities.</li>
+              <li>Athletes, older adults and pregnant people may be misclassified.</li>
+            </ul>
+            <p class="disclaimer">These <strong>adult categories are not intended for children or teenagers</strong>. This tool is intended for adults and is for general information only. For guidance on your health, please talk to a qualified healthcare professional.</p>
+          </div>
+          <div class="info-block">
+            <h3>Your privacy</h3>
+            <p>Everything is calculated <strong>on your device</strong>. Your data never leaves this browser.
+              Your <strong>name and age are never stored</strong> — they are used only to label a PDF report you choose to download.
+              Optional progress history and goal are kept in this browser's local storage; you can clear history at any time.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Your data never leaves this browser. BMI is a screening measure, not a medical diagnosis; not for children or teenagers.</span>
+    </footer>
+  </div>
+
+  <!-- ===== Confirm dialog ===== -->
+  <div class="overlay" id="confirmModal" hidden>
+    <div class="dialog confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+      <div class="confirm-body">
+        <span class="confirm-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></span>
+        <div>
+          <h2 id="confirmTitle">Clear history?</h2>
+          <p id="confirmMsg">All BMI history records will be permanently deleted.</p>
+        </div>
+      </div>
+      <footer class="dialog-footer">
+        <span class="footer-spacer"></span>
+        <button type="button" id="confirmCancelBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger">Clear history</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- Live region for screen readers -->
+  <div id="liveRegion" class="sr-only" aria-live="polite" role="status"></div>
+
+  <noscript><p style="padding:24px;text-align:center;font-family:sans-serif">BMI Pro requires JavaScript to run.</p></noscript>
+
+  <script src="bmi-core.js"></script>
+  <script src="pdf-report.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

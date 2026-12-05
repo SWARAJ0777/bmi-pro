@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# secrets / env (never commit)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.crt
+secrets/
+
+# build / test artifacts
+dist/
+build/
+coverage/
+*.log
+npm-debug.log*
+*.tsbuildinfo
+
+# generated reports
+*.pdf
+!docs/**/*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
